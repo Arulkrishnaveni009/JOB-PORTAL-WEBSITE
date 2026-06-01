@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Contact & FAQ - Job Portal{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>Contact & FAQ</h1>
+    <p>Get in touch with our team or find answers to common questions.</p>
+  </div>
+</section>
+
+<section class="container content-page">
+  <div class="two-col">
+    <div class="card content-card">
+      <h2>Send Us a Message</h2>
+      <p>Have questions about registration, job posting, or applications? Fill out the form and we will respond within 1–2 business days.</p>
+      <form method="POST" action="{{ url_for('contact') }}" data-validate class="contact-form">
+        <div class="form-group">
+          <label for="name">Your Name</label>
+          <input type="text" id="name" name="name" required placeholder="Full name">
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" required placeholder="How can we help you?"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Message</button>
+      </form>
+    </div>
+
+    <div class="card content-card">
+      <h2>Contact Information</h2>
+      <div class="contact-info">
+        <p><strong>Email:</strong> <a href="mailto:support@jobportal.com" class="text-link">support@jobportal.com</a></p>
+        <p><strong>Phone:</strong> <a href="tel:+919876543210" class="text-link">+91 98765 43210</a></p>
+        <p><strong>Address:</strong> Tech Park, Innovation Hub, Bangalore, India</p>
+        <p><strong>Hours:</strong> Monday – Friday, 9:00 AM – 6:00 PM IST</p>
+      </div>
+      <h3 style="margin-top:1.5rem">Support Topics</h3>
+      <ul class="content-list">
+        <li>Account registration and login issues</li>
+        <li>Resume upload problems (file type or size)</li>
+        <li>Recruiter dashboard and job posting help</li>
+        <li>Application status and tracking</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card content-card faq-section">
+    <h2>Frequently Asked Questions</h2>
+
+    <details class="faq-item" open>
+      <summary>How do I register on Job Portal?</summary>
+      <p>Click Register on the navigation bar, enter your name, email, password, and choose either Recruiter or Job Seeker. After successful registration, log in with the same email and password.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>What file formats are accepted for resumes?</summary>
+      <p>We accept PDF, DOC, and DOCX files. Maximum file size is 5 MB. Make sure your resume is clear and up to date before applying.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Can I apply for the same job twice?</summary>
+      <p>No. The system prevents duplicate applications for the same job. You will see your current status (Applied, Shortlisted, or Rejected) on the job listing instead of the apply form.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>How do recruiters review applications?</summary>
+      <p>After logging in as a Recruiter, open your dashboard. Each posted job shows all applicants with their name, email, and resume download link. You can update each application status from the dropdown menu.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Is my password stored securely?</summary>
+      <p>Yes. Passwords are hashed using industry-standard encryption before being saved. We never store plain-text passwords in the database.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>What technologies power this project?</summary>
+      <p>This is a Full Stack project using HTML, CSS, JavaScript on the frontend, Python Flask on the backend, and SQLite for data storage. It demonstrates authentication, CRUD operations, and file handling.</p>
+    </details>
+  </div>
+</section>
+{% endblock %}

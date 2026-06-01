@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Job Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="{{ url_for('index') }}" class="logo">Job<span>Portal</span></a>
+      <div class="nav-links">
+        <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active"{% endif %}>Home</a>
+        <a href="{{ url_for('index') }}#career-hub">Jobs & Courses</a>
+        <a href="{{ url_for('about') }}" {% if request.endpoint == 'about' %}class="active"{% endif %}>About</a>
+        <a href="{{ url_for('how_it_works') }}" {% if request.endpoint == 'how_it_works' %}class="active"{% endif %}>How It Works</a>
+        <a href="{{ url_for('contact') }}" {% if request.endpoint == 'contact' %}class="active"{% endif %}>Contact</a>
+        {% if session.get('user_id') %}
+          {% if session.get('role') == 'recruiter' %}
+            <a href="{{ url_for('recruiter_dashboard') }}">Dashboard</a>
+          {% else %}
+            <a href="{{ url_for('seeker_dashboard') }}">Browse Jobs</a>
+          {% endif %}
+          <span class="nav-user">Hi, {{ session.name }}</span>
+          <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" {% if request.endpoint == 'login' %}class="active"{% endif %}>Login</a>
+          <a href="{{ url_for('register') }}" class="btn-nav">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-messages page-flash">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong class="logo">Job<span>Portal</span></strong>
+        <p>Connecting talented job seekers with top recruiters across industries.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="{{ url_for('index') }}#recent-jobs">Recent Jobs</a>
+        <a href="{{ url_for('index') }}#courses-panel">All Courses</a>
+        <a href="{{ url_for('index') }}#paid-courses">Paid Courses</a>
+        <a href="{{ url_for('about') }}">About Us</a>
+        <a href="{{ url_for('how_it_works') }}">How It Works</a>
+        <a href="{{ url_for('contact') }}">Contact & FAQ</a>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <a href="{{ url_for('register') }}">Create Account</a>
+        <a href="{{ url_for('login') }}">Sign In</a>
+      </div>
+    </div>
+    <p class="footer-copy">&copy; 2026 Job Portal &mdash; Full Stack Web Development Project</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

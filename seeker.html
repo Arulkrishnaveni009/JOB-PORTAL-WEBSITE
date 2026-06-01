@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Job Seeker Dashboard - Job Portal{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+  <div class="container">
+    <div class="dashboard-header">
+      <h1>Job Seeker Dashboard</h1>
+      <p>Browse available positions and apply by uploading your resume.</p>
+    </div>
+
+    <div class="card">
+      <h2>Available Jobs ({{ jobs|length }})</h2>
+      {% if jobs %}
+        {% for job in jobs %}
+          <div class="job-item">
+            <h3>{{ job.title }}</h3>
+            <div class="job-meta">{{ job.company }} &bull; Posted by {{ job.recruiter_name }}</div>
+            <p>{{ job.description }}</p>
+
+            {% if job.id in my_apps %}
+              <span class="badge badge-{{ my_apps[job.id]|lower }}">Status: {{ my_apps[job.id] }}</span>
+            {% else %}
+              <form class="apply-form" method="POST" action="{{ url_for('seeker_dashboard') }}" enctype="multipart/form-data" data-validate>
+                <input type="hidden" name="job_id" value="{{ job.id }}">
+                <div class="form-group" style="margin:0;flex:1;min-width:200px">
+                  <label for="resume-{{ job.id }}">Upload Resume (PDF, DOC, DOCX)</label>
+                  <input type="file" id="resume-{{ job.id }}" name="resume" accept=".pdf,.doc,.docx" required>
+                </div>
+                <button type="submit" class="btn btn-success">Apply Now</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <p>No jobs available right now. Check back later or ask recruiters to post openings.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

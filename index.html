@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% from "macros/links.html" import external_course_link, internal_link, text_link %}
+{% block title %}Job Portal - Jobs, Courses & Careers{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <p class="hero-tag">All-in-One Career Platform</p>
+    <h1>Jobs, Free & Paid Courses — One Place</h1>
+    <p>Browse recent job openings, learn with free courses, or upgrade with premium paid programs — all on one website. Register to apply for jobs or post vacancies as a recruiter.</p>
+    <div class="hero-actions">
+      <a href="#career-hub" class="btn btn-primary">Explore Jobs & Courses</a>
+      <a href="{{ url_for('register') }}" class="btn btn-outline">Create Account</a>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box">
+        <span class="stat-num">{{ job_count }}</span>
+        <span class="stat-label">Jobs Posted</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">{{ free_count }}</span>
+        <span class="stat-label">Free Courses</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">{{ paid_count }}</span>
+        <span class="stat-label">Paid Courses</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">{{ user_count }}</span>
+        <span class="stat-label">Users</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Merged hub: Jobs + Courses on one page -->
+<section id="career-hub" class="merge-hub">
+  <div class="container">
+    <div class="merge-header">
+      <h2 class="section-title">Career Hub</h2>
+      <p class="section-lead">Recent jobs, free courses, and paid courses together — switch tabs below.</p>
+    </div>
+
+    <nav class="merge-tabs" aria-label="Jobs and Courses">
+      <button type="button" class="merge-tab active" data-panel="recent-jobs">
+        Recent Jobs <span class="tab-count">{{ jobs|length }}</span>
+      </button>
+      <button type="button" class="merge-tab" data-panel="courses-panel">
+        Courses <span class="tab-count">{{ course_count }}</span>
+      </button>
+      <button type="button" class="merge-tab" data-panel="both">
+        Show Both
+      </button>
+    </nav>
+
+    <!-- JOBS PANEL -->
+    <div id="recent-jobs" class="merge-panel active">
+      <div class="panel-title-row">
+        <h3>Recently Uploaded Jobs</h3>
+        <p>Newest listings appear first. {% if not jobs %}Recruiters can post from their dashboard.{% endif %}</p>
+      </div>
+
+      {% if jobs %}
+        <p class="panel-meta">Showing <strong>{{ jobs|length }}</strong> job{{ 's' if jobs|length != 1 else '' }}.
+          {% if session.get('role') != 'seeker' and not session.get('user_id') %}
+            {{ text_link(url_for('register'), 'Register as Job Seeker') }} to apply.
+          {% endif %}
+        </p>
+        <div class="job-list-public">
+          {% for job in jobs %}
+            <article class="card job-list-card">
+              <div class="job-list-header">
+                <div>
+                  {% if job.is_new %}<span class="badge badge-new">New</span>{% endif %}
+                  <h4>{{ job.title }}</h4>
+                  <p class="job-meta">
+                    {{ job.company }} &bull; Posted {{ job.posted_display }} &bull; {{ job.recruiter_name }}
+                  </p>
+                </div>
+              </div>
+              <p class="job-desc">{{ job.description }}</p>
+              <div class="job-list-actions">
+                {% if session.get('role') == 'seeker' %}
+                  <a href="{{ url_for('seeker_dashboard') }}" class="btn btn-success btn-sm">Apply Now</a>
+                {% elif session.get('user_id') %}
+                  <span class="muted-text">Switch to Job Seeker account to apply.</span>
+                {% else %}
+                  <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Login to Apply</a>
+                  <a href="{{ url_for('register') }}" class="btn btn-outline btn-sm">Register</a>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card empty-state">
+          <h4>No jobs posted yet</h4>
+          <p>Be the first recruiter to add an opening.</p>
+          <a href="{{ url_for('register') }}" class="btn btn-primary">Register as Recruiter</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- COURSES PANEL (Free + Paid) -->
+    <div id="courses-panel" class="merge-panel">
+      <div class="panel-title-row">
+        <h3>Learning Center</h3>
+        <p>{{ free_count }} free courses and {{ paid_count }} paid premium programs from top providers.</p>
+      </div>
+
+      <nav class="course-type-tabs" aria-label="Course type">
+        <button type="button" class="course-type-tab active" data-course-filter="all">All ({{ course_count }})</button>
+        <button type="button" class="course-type-tab" data-course-filter="free">Free ({{ free_count }})</button>
+        <button type="button" class="course-type-tab" data-course-filter="paid">Paid ({{ paid_count }})</button>
+      </nav>
+
+      <div class="course-filter">
+        <span class="filter-label">Categories:</span>
+        {% for cat in categories %}
+          <span class="filter-tag">{{ cat }}</span>
+        {% endfor %}
+      </div>
+
+      <div id="free-courses" class="course-block" data-course-type="free">
+        <h4 class="course-block-title"><span class="badge badge-free">Free</span> Free Courses</h4>
+        <div class="courses-grid">
+          {% for course in free_courses %}
+          <article class="card course-card" data-course-type="free">
+            <div class="course-card-top">
+              <span class="course-category">{{ course.category }}</span>
+              <span class="badge badge-free">Free</span>
+            </div>
+            <h4>{{ course.title }}</h4>
+            <p class="course-provider">by {{ course.provider }} &bull; {{ course.level }}</p>
+            <p class="course-desc">{{ course.description }}</p>
+            <div class="course-meta"><span>Duration: {{ course.duration }}</span></div>
+            <div class="course-link-wrap">
+            {% if course.link == '#' %}
+              {{ internal_link(url_for('how_it_works'), 'View Course Details', 'Job Portal Academy') }}
+            {% else %}
+              {{ external_course_link(course.link, course.provider, false) }}
+            {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div id="paid-courses" class="course-block" data-course-type="paid">
+        <h4 class="course-block-title"><span class="badge badge-paid">Paid</span> Premium Paid Courses</h4>
+        <div class="courses-grid">
+          {% for course in paid_courses %}
+          <article class="card course-card course-card-paid" data-course-type="paid">
+            <div class="course-card-top">
+              <span class="course-category">{{ course.category }}</span>
+              <span class="course-price">{{ course.price }}</span>
+            </div>
+            <h4>{{ course.title }}</h4>
+            <p class="course-provider">by {{ course.provider }} &bull; {{ course.level }}</p>
+            <p class="course-desc">{{ course.description }}</p>
+            <div class="course-meta"><span>Duration: {{ course.duration }}</span></div>
+            <div class="course-link-wrap">
+            {% if course.link == '#' %}
+              {{ internal_link(url_for('contact'), 'Request Enrollment Information', 'Contact our team') }}
+            {% else %}
+              {{ external_course_link(course.link, course.provider, true, course.price) }}
+            {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container section-block">
+  <h2 class="section-title">Why Choose Job Portal?</h2>
+  <p class="section-lead">One website for learning, applying, and hiring.</p>
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon">J</div>
+      <h3>Recent Jobs</h3>
+      <p>See the latest uploaded vacancies sorted by date. Apply with your resume after registering as a job seeker.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">C</div>
+      <h3>Free & Paid Courses</h3>
+      <p>Learn free from freeCodeCamp and Harvard, or enroll in premium Udemy and Coursera programs with certificates.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">R</div>
+      <h3>Recruiters Welcome</h3>
+      <p>Post jobs, review applications, download resumes, and update candidate status from one dashboard.</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container cta-inner">
+    <div>
+      <h2>Ready to get started?</h2>
+      <p>Register as Recruiter or Job Seeker — jobs and courses are always on the home page.</p>
+    </div>
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Register Now</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const tabs = document.querySelectorAll(".merge-tab");
+    const jobPanel = document.getElementById("recent-jobs");
+    const coursePanel = document.getElementById("courses-panel");
+
+    function showPanel(mode) {
+      tabs.forEach((t) => t.classList.toggle("active", t.dataset.panel === mode));
+      if (mode === "both") {
+        jobPanel.classList.add("active");
+        coursePanel.classList.add("active");
+      } else if (mode === "recent-jobs") {
+        jobPanel.classList.add("active");
+        coursePanel.classList.remove("active");
+      } else if (mode === "courses-panel" || mode === "free-courses") {
+        jobPanel.classList.remove("active");
+        coursePanel.classList.add("active");
+      } else {
+        jobPanel.classList.remove("active");
+        coursePanel.classList.add("active");
+      }
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => showPanel(tab.dataset.panel));
+    });
+
+    const courseTypeTabs = document.querySelectorAll(".course-type-tab");
+    const courseBlocks = document.querySelectorAll(".course-block");
+
+    function filterCourses(type) {
+      courseTypeTabs.forEach((t) =>
+        t.classList.toggle("active", t.dataset.courseFilter === type)
+      );
+      courseBlocks.forEach((block) => {
+        const blockType = block.dataset.courseType;
+        block.style.display =
+          type === "all" || type === blockType ? "block" : "none";
+      });
+    }
+
+    courseTypeTabs.forEach((tab) => {
+      tab.addEventListener("click", () => filterCourses(tab.dataset.courseFilter));
+    });
+
+    if (location.hash === "#courses-panel" || location.hash === "#free-courses" || location.hash === "#paid-courses") {
+      showPanel("courses-panel");
+      if (location.hash === "#paid-courses") filterCourses("paid");
+      else if (location.hash === "#free-courses") filterCourses("free");
+    } else if (location.hash === "#recent-jobs") {
+      showPanel("recent-jobs");
+    }
+  })();
+</script>
+{% endblock %}

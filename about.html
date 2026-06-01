@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}About Us - Job Portal{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>About Job Portal</h1>
+    <p>Bridging the gap between talent and opportunity through technology.</p>
+  </div>
+</section>
+
+<section class="container content-page">
+  <div class="card content-card">
+    <h2>Our Mission</h2>
+    <p>Job Portal was built as a complete Full Stack Web Development project to demonstrate how modern web applications connect people with opportunities. We believe hiring should be transparent, fast, and accessible to everyone — from fresh graduates to experienced professionals and growing businesses.</p>
+    <p>Our platform gives recruiters a dedicated space to manage vacancies and applications, while job seekers get a simple way to search roles and submit resumes without complicated processes.</p>
+  </div>
+
+  <div class="two-col">
+    <div class="card content-card">
+      <h2>What We Offer</h2>
+      <ul class="content-list">
+        <li><strong>User Registration & Login</strong> — Secure accounts with role selection (Recruiter or Job Seeker).</li>
+        <li><strong>Job Posting System</strong> — Recruiters create listings with title, company, and description.</li>
+        <li><strong>Application Tracking</strong> — Every application stores resume files and status updates.</li>
+        <li><strong>Resume Management</strong> — Upload PDF, DOC, or DOCX files up to 5 MB.</li>
+        <li><strong>Dashboard Access</strong> — Role-based views so each user sees only what they need.</li>
+      </ul>
+    </div>
+    <div class="card content-card">
+      <h2>Technology Stack</h2>
+      <ul class="content-list">
+        <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript — responsive layout and form validation.</li>
+        <li><strong>Backend:</strong> Python Flask — routing, authentication, and file handling.</li>
+        <li><strong>Database:</strong> SQLite (local) — stores users, jobs, and applications reliably.</li>
+        <li><strong>Security:</strong> Hashed passwords, session management, and secure file names.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card content-card">
+    <h2>Our Vision for the Future</h2>
+    <p>We plan to expand Job Portal with email notifications, advanced job filters (location, salary, skills), admin dashboards, profile editing, and interview scheduling. This project serves as a strong foundation for academic portfolios and real-world recruitment tools.</p>
+    <div class="values-grid">
+      <div class="value-item">
+        <h4>Transparency</h4>
+        <p>Clear application statuses so candidates always know where they stand.</p>
+      </div>
+      <div class="value-item">
+        <h4>Efficiency</h4>
+        <p>Recruiters manage all postings and applicants from one dashboard.</p>
+      </div>
+      <div class="value-item">
+        <h4>Accessibility</h4>
+        <p>A clean interface that works on desktop and mobile browsers.</p>
+      </div>
+      <div class="value-item">
+        <h4>Growth</h4>
+        <p>Built to scale with more features as your organization grows.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card content-card highlight-card">
+    <h2>Who Is This For?</h2>
+    <p><strong>Students & Developers</strong> — Showcase full stack skills in college projects and portfolios.</p>
+    <p><strong>Small Businesses</strong> — Post jobs without expensive recruitment software.</p>
+    <p><strong>Job Seekers</strong> — Apply to multiple openings with organized application tracking.</p>
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Join Job Portal</a>
+  </div>
+</section>
+{% endblock %}

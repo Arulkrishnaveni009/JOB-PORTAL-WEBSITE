@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Dashboard - Job Portal{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+  <div class="container">
+    <div class="dashboard-header">
+      <h1>Recruiter Dashboard</h1>
+      <p>Post new jobs and manage applications from candidates.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Post New Job</h2>
+        <form method="POST" action="{{ url_for('recruiter_dashboard') }}" data-validate>
+          <div class="form-group">
+            <label for="title">Job Title</label>
+            <input type="text" id="title" name="title" required placeholder="e.g. Software Developer">
+          </div>
+          <div class="form-group">
+            <label for="company">Company Name</label>
+            <input type="text" id="company" name="company" required placeholder="e.g. Tech Corp">
+          </div>
+          <div class="form-group">
+            <label for="description">Job Description</label>
+            <textarea id="description" name="description" required placeholder="Describe responsibilities, requirements, etc."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Post Job</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Your Posted Jobs ({{ jobs|length }})</h2>
+        {% if jobs %}
+          {% for item in jobs %}
+            {% set job = item.job %}
+            <div class="job-item">
+              <h3>{{ job.title }}</h3>
+              <div class="job-meta">{{ job.company }}</div>
+              <p>{{ job.description }}</p>
+
+              <div class="applications-section">
+                <h4>Applications ({{ item.applications|length }})</h4>
+                {% if item.applications %}
+                  {% for app in item.applications %}
+                    <div class="app-row">
+                      <div>
+                        <strong>{{ app.applicant_name }}</strong><br>
+                        <span style="color:var(--muted)">{{ app.applicant_email }}</span><br>
+                        <a href="{{ url_for('download_resume', filename=app.resume) }}" class="pro-link pro-link-internal pro-link-compact" title="Download applicant resume">
+                          <span class="pro-link-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                              <polyline points="7 10 12 15 17 10"/>
+                              <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                          </span>
+                          <span class="pro-link-text">
+                            <span class="pro-link-label">Download Resume</span>
+                            <span class="pro-link-url">{{ app.resume }}</span>
+                          </span>
+                        </a>
+                      </div>
+                      <div>
+                        <span class="badge badge-{{ app.status|lower }}">{{ app.status }}</span>
+                        <form class="status-form" method="POST" action="{{ url_for('update_application_status', app_id=app.id) }}">
+                          <select name="status">
+                            <option value="Applied" {% if app.status == 'Applied' %}selected{% endif %}>Applied</option>
+                            <option value="Shortlisted" {% if app.status == 'Shortlisted' %}selected{% endif %}>Shortlisted</option>
+                            <option value="Rejected" {% if app.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                          </select>
+                          <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                        </form>
+                      </div>
+                    </div>
+                  {% endfor %}
+                {% else %}
+                  <p style="color:var(--muted);font-size:0.9rem">No applications yet.</p>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <p>You haven't posted any jobs yet. Use the form to create your first listing.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
